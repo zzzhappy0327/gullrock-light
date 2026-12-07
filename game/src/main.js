@@ -91,7 +91,21 @@ function stage(shot) {
     engine.wren.face = 1;
     engine.say([{ who: 'Gullrock', text: 'The lamp catches. Light pours out over the water like the evening has been forgiven.' }]);
   } else if (shot === 'end') {
+    // The evening as a real playthrough leaves it: every puzzle
+    // done, and the satchel still holding the four keepsakes of
+    // the route — feather, key, oil can and matches (the fish,
+    // alone, was spent along the way).
+    setFlag('tookFeather');
+    setFlag('gullFed');
+    setFlag('tookKey');
+    setFlag('doorOpen');
+    setFlag('tookOil');
+    setFlag('matchesGiven');
     setFlag('lampFilled');
+    give('feather');
+    give('key');
+    give('oilcan');
+    give('matches');
     state.solved = 4;
     state.lampLit = true;
     engine.setScene('lamp', { x: 470, y: 700 });

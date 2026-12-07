@@ -42,6 +42,9 @@ export const LINES = {
   lampNoOilYet: [
     { who: 'Wren', text: 'The reservoir is bone dry. The oil can lives in the cottage, on the shelf, where it always lives.' },
   ],
+  lampOilInHand: [
+    { who: 'Wren', text: 'Bone dry — but the oil can is already in my satchel, heavy as a promise. Pour it in: take the can in hand and use it on the lamp.' },
+  ],
   lampFilled: [
     { who: 'Wren', text: 'Filled to the brim and smelling of storms weathered. Now — a flame.' },
   ],

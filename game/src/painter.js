@@ -198,20 +198,57 @@ function drawCottageShape(ctx) {
   ctx.restore();
 }
 
+// The crag the tower stands on: a dark rocky headland whose
+// top swallows the tower's base and whose foot runs down into
+// the foreground island, so the tower is planted, not floating.
+function drawHeadland(ctx) {
+  ctx.save();
+  path(ctx, [[636, 640], [630, 520], [644, 428], [672, 392], [716, 384], [788, 390], [828, 420], [856, 500], [872, 640]], '#37454d');
+  path(ctx, [[644, 428], [672, 392], [716, 384], [724, 640], [636, 640], [630, 520]], '#43565f');
+  ctx.strokeStyle = 'rgba(10,20,24,.55)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(660, 470); ctx.lineTo(700, 520); ctx.lineTo(688, 580);
+  ctx.moveTo(790, 460); ctx.lineTo(812, 540);
+  ctx.moveTo(724, 420); ctx.lineTo(742, 500);
+  ctx.stroke();
+  speckle(ctx, 640, 400, 220, 230, 90, '#141f24', 0.35, 3);
+  speckle(ctx, 640, 390, 220, 120, 40, '#8fa5ad', 0.25, 2);
+  // A few tough grass tufts along the crag's top edge.
+  ctx.strokeStyle = '#5d7247';
+  ctx.lineWidth = 2.4;
+  for (let i = 0; i < 6; i++) {
+    const gx = 664 + i * 30 + grain(i, 53) * 10;
+    const gy = 392 - grain(7, i) * 6;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.lineTo(gx - 4, gy - 11);
+    ctx.moveTo(gx + 3, gy);
+    ctx.lineTo(gx + 6, gy - 12);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawShore(ctx, state, time) {
   drawSky(ctx, '#274b63', '#7a5a78', '#e8905a');
   drawSun(ctx);
   drawSea(ctx, time);
   drawBoat(ctx, state);
   drawTower(ctx, state);
+  drawHeadland(ctx);
   drawCottageShape(ctx);
   // The rocky island foreground.
   path(ctx, [[0, 800], [0, 640], [180, 600], [430, 622], [760, 596], [1010, 618], [1280, 590], [1280, 800]], '#4a3b31');
   path(ctx, [[0, 800], [0, 668], [240, 640], [560, 660], [900, 642], [1280, 636], [1280, 800]], '#5d4a3a');
   speckle(ctx, 0, 620, 1280, 180, 260, '#2e2119', 0.35, 3);
   speckle(ctx, 0, 620, 1280, 180, 120, '#c9a06a', 0.28, 2);
-  // Sand patch where the feather lies.
+  // Sand patch where the feather lies: a soft-edged drift of
+  // pale sand, feathered into the darker ground around it.
+  ellipse(ctx, 375, 668, 122, 29, 'rgba(201,160,106,.32)');
   ellipse(ctx, 375, 668, 95, 22, '#c9a06a');
+  ellipse(ctx, 352, 662, 40, 10, 'rgba(226,192,138,.5)');
+  drawShoreDetail(ctx);
   // The jetty, reaching into the sea on the left.
   ctx.save();
   ctx.fillStyle = '#3a2b20';
@@ -248,20 +285,102 @@ function drawShore(ctx, state, time) {
   if (state.flags.gullFed && !state.flags.tookKey) drawKeyAt(ctx, 952, 606, 1);
 }
 
+// Small believable clutter for the shore foreground, all placed
+// by the same deterministic grain so it never moves between
+// loads: pebbles, shells, seaweed along the waterline, and a
+// trail of footprints wandering from the jetty toward the sand.
+function drawShoreDetail(ctx) {
+  ctx.save();
+  // Pebbles, greys and tans, scattered over the whole foreground.
+  const pebbleTones = ['#6d5b49', '#7d6a52', '#54453a', '#8a765c', '#63564a'];
+  for (let i = 0; i < 52; i++) {
+    const px = 24 + grain(i, 77) * 1230;
+    const py = 646 + grain(31, i) * 138;
+    const pr = 2.6 + grain(i, 3) * 4.6;
+    ellipse(ctx, px, py, pr, pr * 0.62, pebbleTones[i % pebbleTones.length]);
+  }
+  // Shells: little pale fans with a pink heart.
+  for (let i = 0; i < 13; i++) {
+    const sx = 40 + grain(i, 91) * 1180;
+    const sy = 656 + grain(17, i) * 120;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.fillStyle = '#e6dbc4';
+    ctx.beginPath();
+    ctx.moveTo(0, 3);
+    ctx.quadraticCurveTo(-8, -6, 0, -7);
+    ctx.quadraticCurveTo(8, -6, 0, 3);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(178,120,110,.8)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-4, -3); ctx.lineTo(0, 2); ctx.lineTo(4, -3);
+    ctx.stroke();
+    ctx.restore();
+  }
+  // Seaweed clumps stranded along the top edge of the shore.
+  ctx.strokeStyle = '#39543a';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 10; i++) {
+    const wx = 30 + grain(i, 61) * 1200;
+    const wy = 622 + grain(23, i) * 22;
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      ctx.moveTo(wx + k * 7 - 7, wy);
+      ctx.quadraticCurveTo(wx + k * 7 - 3, wy - 8, wx + k * 7 + 2, wy - 3 - k * 2);
+      ctx.stroke();
+    }
+  }
+  // Footprints: alternating ovals trailing from the jetty side
+  // across to the pale sand, as if Wren has been pacing.
+  for (let i = 0; i < 8; i++) {
+    const t = i / 7;
+    const fx = 196 + t * 168;
+    const fy = 742 - t * 62 + Math.sin(t * 5) * 5;
+    const side = i % 2 === 0 ? -8 : 8;
+    ellipse(ctx, fx + side, fy, 4.4, 7.4, 'rgba(43,30,20,.45)');
+    ellipse(ctx, fx + side + 1.5, fy + 8, 3.4, 3, 'rgba(43,30,20,.4)');
+  }
+  ctx.restore();
+}
+
 function drawFeatherAt(ctx, x, y, s) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
   ctx.rotate(-0.5);
+  // The vane: two swept curves meeting at a point, so the shape
+  // tapers like a real feather instead of sitting there as a
+  // plain oval.
   ctx.fillStyle = '#eef3ee';
   ctx.beginPath();
-  ctx.ellipse(0, 0, 26, 9, 0, 0, Math.PI * 2);
+  ctx.moveTo(-25, 4);
+  ctx.quadraticCurveTo(-8, -13, 26, -5);
+  ctx.quadraticCurveTo(6, 6, -25, 4);
+  ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = '#b9c8bb';
-  ctx.lineWidth = 2;
+  // Barb strokes fanning off the quill, angled toward the tip.
+  ctx.strokeStyle = 'rgba(140,165,148,.75)';
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 7; i++) {
+    const bx = -16 + i * 6;
+    const by = 2.6 - i * 0.75;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + 6, by - 6.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + 6.5, by + 4.5);
+    ctx.stroke();
+  }
+  // The quill itself: a pale golden shaft running the full
+  // length, sticking out a little at the bare end.
+  ctx.strokeStyle = '#cbb27a';
+  ctx.lineWidth = 2.6;
   ctx.beginPath();
-  ctx.moveTo(-24, 3);
-  ctx.lineTo(24, -3);
+  ctx.moveTo(-29, 5);
+  ctx.lineTo(26, -5);
   ctx.stroke();
   ctx.restore();
 }
@@ -364,17 +483,27 @@ function drawOilCanAt(ctx, x, y, s) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
-  ctx.fillStyle = '#5d8a99';
-  ctx.fillRect(-16, -22, 32, 40);
-  ctx.fillStyle = '#2c4a54';
-  ctx.fillRect(-16, -22, 32, 8);
+  // The spout first, so the body overlaps its root: a filled,
+  // tapered wedge climbing up to the right, with a dark mouth.
+  path(ctx, [[8, -16], [29, -30], [33, -24], [14, -6]], '#2c4a54');
+  ellipse(ctx, 31, -27, 4.4, 3, '#16262c');
+  // The carrying handle: a loop bulging off the left side,
+  // opposite the spout, the way a real can balances.
   ctx.strokeStyle = '#2c4a54';
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(14, -14);
-  ctx.lineTo(28, -30);
+  ctx.ellipse(-17, -2, 8, 13, 0, Math.PI * 0.55, Math.PI * 1.45);
   ctx.stroke();
-  ellipse(ctx, 29, -31, 4, 4, '#2c4a54');
+  // The body: shoulders sloping in toward the neck, so the
+  // silhouette is a can and not a rectangle.
+  path(ctx, [[-16, 20], [-16, -12], [-9, -19], [11, -19], [16, -12], [16, 20]], '#5d8a99');
+  path(ctx, [[-16, 20], [-16, -12], [-9, -19], [-2, -19], [-2, 20]], '#4a7182');
+  ctx.fillStyle = 'rgba(255,255,255,.22)';
+  ctx.fillRect(4, -14, 5, 30);
+  // Neck band and base rim in the dark metal.
+  ctx.fillStyle = '#2c4a54';
+  ctx.fillRect(-9, -23, 20, 5);
+  ctx.fillRect(-16, 16, 32, 4);
   ctx.restore();
 }
 
@@ -410,16 +539,97 @@ function drawLampRoom(ctx, state, time) {
   }
   ctx.beginPath(); ctx.moveTo(0, 60); ctx.lineTo(W, 60); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(0, 640); ctx.lineTo(W, 640); ctx.stroke();
-  // Iron floor.
+  // Iron floor: riveted plates, with a pool of lamplight lying
+  // across them under the great lamp.
   ctx.fillStyle = '#1c2a31';
   ctx.fillRect(0, 668, W, 132);
   speckle(ctx, 0, 668, 1280, 132, 90, '#0a151a', 0.4, 3);
-  // The hatch and stair head, left.
-  ctx.fillStyle = '#101c22';
-  ctx.fillRect(36, 470, 140, 198);
-  ctx.fillStyle = '#26363e';
-  for (let i = 0; i < 4; i++) ctx.fillRect(48, 500 + i * 42, 116, 12);
+  ctx.strokeStyle = 'rgba(4,10,13,.6)';
+  ctx.lineWidth = 3;
+  for (const seamX of [320, 640, 960]) {
+    ctx.beginPath(); ctx.moveTo(seamX, 670); ctx.lineTo(seamX, 800); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(0, 736); ctx.lineTo(W, 736); ctx.stroke();
+  ctx.fillStyle = 'rgba(190,215,220,.35)';
+  for (let i = 0; i < 22; i++) {
+    ctx.fillRect(14 + grain(i, 67) * 1240, 678 + grain(41, i) * 112, 2.6, 2.6);
+  }
+  ellipse(ctx, 640, 722, 300, 48, state.lampLit ? 'rgba(255,196,96,.20)' : 'rgba(255,196,96,.08)');
+  ellipse(ctx, 640, 716, 170, 30, state.lampLit ? 'rgba(255,214,130,.16)' : 'rgba(255,214,130,.05)');
+  // A keeper's crate and a coil of rope keeping the pedestal
+  // company on the right.
+  ctx.save();
+  ctx.fillStyle = '#6b4a2c';
+  ctx.fillRect(1058, 606, 92, 62);
+  ctx.strokeStyle = '#46301a';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(1060, 608, 88, 58);
+  ctx.beginPath();
+  ctx.moveTo(1060, 608); ctx.lineTo(1148, 666);
+  ctx.moveTo(1148, 608); ctx.lineTo(1060, 666);
+  ctx.stroke();
+  ctx.strokeStyle = '#8a6f4d';
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.ellipse(905, 652 - i * 6, 34 - i * 5, 11 - i * 1.6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+  drawStairwell(ctx);
   drawGreatLamp(ctx, state, time);
+}
+
+// The way down, left: an open stairwell with real steps dropping
+// away toward the warm cottage below — a stringer under the
+// treads, a handrail over them, and lamplight's poorer cousin,
+// stove-glow, breathing up from the bottom.
+function drawStairwell(ctx) {
+  ctx.save();
+  // The opening itself.
+  ctx.fillStyle = '#0a1418';
+  ctx.fillRect(36, 470, 140, 198);
+  ctx.strokeStyle = '#26363e';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(36, 470, 140, 198);
+  // Warm glow rising from the room below.
+  ellipse(ctx, 100, 656, 62, 24, 'rgba(255,170,80,.28)');
+  ellipse(ctx, 92, 662, 34, 13, 'rgba(255,196,110,.3)');
+  // The stringer: a diagonal spine under the steps.
+  ctx.strokeStyle = '#1d2c33';
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.moveTo(166, 512);
+  ctx.lineTo(48, 644);
+  ctx.stroke();
+  // The steps themselves, descending from the upper right
+  // toward the lower left, each tread catching a rim of light.
+  for (let i = 0; i < 6; i++) {
+    const sx = 142 - i * 18;
+    const sy = 492 + i * 25;
+    ctx.fillStyle = '#33474f';
+    ctx.fillRect(sx, sy, 28, 11);
+    ctx.fillStyle = '#6d8894';
+    ctx.fillRect(sx, sy, 28, 3);
+  }
+  // Handrail and its posts, following the same descent.
+  ctx.strokeStyle = '#7a5a36';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(172, 458);
+  ctx.lineTo(54, 590);
+  ctx.stroke();
+  ctx.lineWidth = 3.6;
+  for (let i = 0; i < 3; i++) {
+    const t = 0.22 + i * 0.27;
+    const px = 172 + (54 - 172) * t;
+    const py = 458 + (590 - 458) * t;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px, py + 34);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function drawGreatLamp(ctx, state, time) {
@@ -520,8 +730,15 @@ export function drawWren(ctx, wren, time) {
   path(ctx, [[-24, -146], [24, -146], [14, -160], [-14, -160]], '#e9b949');
   ctx.fillStyle = '#c9932b';
   ctx.fillRect(-26, -149, 52, 6);
-  // A determined eye.
+  // A determined eye, a brow over it, a cheek the weather has
+  // got at, and a small set mouth.
   ellipse(ctx, 7, -136, 2.4, 3.2, '#26343c');
+  ctx.strokeStyle = '#26343c';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(3, -143); ctx.lineTo(11, -142); ctx.stroke();
+  ellipse(ctx, 11, -130, 4, 2.8, 'rgba(214,110,70,.45)');
+  ctx.strokeStyle = '#9a5f36';
+  ctx.beginPath(); ctx.arc(10, -126, 3.6, Math.PI * 1.15, Math.PI * 1.75); ctx.stroke();
   ctx.restore();
 }
 
@@ -605,20 +822,42 @@ export function drawIcon(canvas, item) {
   ctx.translate(24, 24);
   if (item === 'feather') drawFeatherAt(ctx, 0, 0, 0.85);
   else if (item === 'key') drawKeyAt(ctx, 0, 0, 0.9);
-  else if (item === 'oilcan') drawOilCanAt(ctx, 0, 2, 1.05);
+  else if (item === 'oilcan') drawOilCanAt(ctx, -4, 3, 0.72);
   else if (item === 'fish') {
     path(ctx, [[-20, 0], [-4, -10], [14, -6], [20, 0], [14, 6], [-4, 10]], '#b9d6de');
     path(ctx, [[14, 0], [24, -9], [24, 9]], '#8fb2bd');
     ellipse(ctx, -12, -2, 2.4, 2.4, '#26343c');
   } else if (item === 'matches') {
+    // Sticks fanned up out of the box, red heads first — three
+    // of them, so it reads as matches and not as a lone lollipop.
+    ctx.strokeStyle = '#e8c88f';
+    ctx.lineWidth = 3.4;
+    const fan = [[-11, -19], [-2, -22], [8, -19]];
+    for (const [tipX, tipY] of fan) {
+      ctx.beginPath();
+      ctx.moveTo(tipX * 0.35, -4);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+      ellipse(ctx, tipX, tipY - 1, 3.2, 3.8, '#b3352b');
+    }
+    // The box: warm card, a pale label band, a dark striker
+    // strip along the bottom edge.
     ctx.fillStyle = '#c96f4a';
-    ctx.fillRect(-16, -11, 32, 22);
+    ctx.fillRect(-18, -6, 36, 25);
     ctx.fillStyle = '#f2d492';
-    ctx.fillRect(-16, -11, 32, 7);
-    ctx.strokeStyle = '#8a4a2a';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(2, -16); ctx.lineTo(10, 4); ctx.stroke();
-    ellipse(ctx, 1, -17, 3.4, 3.4, '#8a2f2a');
+    ctx.fillRect(-18, -6, 36, 9);
+    ctx.fillStyle = '#8a4a2a';
+    ctx.fillRect(-18, 13, 36, 6);
+    ctx.fillStyle = '#8a2f2a';
+    ctx.fillRect(-11, -3, 22, 3);
+    // One match drawn out and laid across the front, head up.
+    ctx.strokeStyle = '#e8c88f';
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(-15, 17);
+    ctx.lineTo(9, -3);
+    ctx.stroke();
+    ellipse(ctx, 11, -5, 3.4, 4, '#b3352b');
   }
   ctx.restore();
 }

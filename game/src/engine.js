@@ -298,7 +298,7 @@ export class Engine {
         break;
       case 'lamp':
         if (state.lampLit) this.say([{ who: 'Wren', text: 'Lit, turning, and entirely pleased with itself. As it should be.' }]);
-        else if (!flag('lampFilled')) this.say(LINES.lampNoOilYet);
+        else if (!flag('lampFilled')) this.say(has('oilcan') ? LINES.lampOilInHand : LINES.lampNoOilYet);
         else this.say([{ who: 'Wren', text: 'Full of oil and waiting. All she needs is a match, struck brave.' }]);
         break;
       case 'downstairs':
@@ -361,6 +361,7 @@ export class Engine {
 
   ending() {
     state.ended = true;
+    this.dialogue.settle('The light is lit — nothing left to do but watch it turn.');
     sfx.successChord();
     sfx.boatHorn();
     this.endTextEl.textContent = 'The beam sweeps out, the mail boat sounds her horn, and Gullrock is a lighthouse again. Marta is already putting the kettle on.';

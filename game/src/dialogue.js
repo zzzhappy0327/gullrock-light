@@ -78,6 +78,23 @@ export class Dialogue {
     }
   }
 
+  // Park the bar in its resting state: no speaker, no line, no
+  // choices, and a hint the caller chooses. Used when the game
+  // ends, so no stale "Click to continue" is left haunting an
+  // empty bar.
+  settle(hintText) {
+    this.active = false;
+    this.waitingChoice = false;
+    this.current = null;
+    this.stack = [];
+    this.onEnd = null;
+    this.whoEl.textContent = '';
+    this.lineEl.textContent = '';
+    this.choicesEl.style.display = 'none';
+    this.choicesEl.innerHTML = '';
+    this.hintEl.textContent = hintText;
+  }
+
   finish() {
     this.active = false;
     this.current = null;

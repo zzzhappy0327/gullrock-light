@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gullrock Light</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0d2027; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #f6e8c9;
+    display: flex; justify-content: center;
+  }
+  #frame {
+    width: min(100vw, 1280px);
+    display: flex; flex-direction: column;
+    background: #123039;
+    box-shadow: 0 0 60px rgba(0,0,0,.55);
+  }
+  #stage { position: relative; width: 100%; aspect-ratio: 1280 / 800; }
+  #view { display: block; width: 100%; height: 100%; cursor: default; }
+  #tip {
+    position: absolute; pointer-events: none;
+    padding: 3px 10px 4px; border-radius: 999px;
+    background: rgba(16, 34, 40, .88); color: #ffe9ad;
+    border: 1px solid rgba(255, 214, 130, .55);
+    font-size: 15px; letter-spacing: .02em;
+    transform: translate(-50%, -160%);
+    white-space: nowrap; display: none; z-index: 3;
+  }
+  #inv {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 74px; padding: 8px 14px;
+    background: linear-gradient(#1d4550, #14333d);
+    border-top: 2px solid #0a2029;
+  }
+  #inv .cap {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .18em;
+    color: #9fc6bd; margin-right: 2px; user-select: none;
+  }
+  .slot {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    background: rgba(255, 233, 173, .07);
+    border: 1px solid rgba(255, 233, 173, .25);
+    border-radius: 10px; padding: 5px 9px 4px;
+    cursor: pointer; color: #f6e8c9; font-family: inherit;
+  }
+  .slot canvas { display: block; }
+  .slot span { font-size: 12.5px; line-height: 1; }
+  .slot.held { border-color: #ffd982; background: rgba(255, 217, 130, .22);
+    box-shadow: 0 0 12px rgba(255, 200, 90, .45); }
+  #inv .empty { font-size: 14px; color: #7fa79e; font-style: italic; }
+  #bar {
+    min-height: 118px; padding: 14px 22px 16px;
+    background: linear-gradient(#2a1f16, #1d150e);
+    border-top: 2px solid #0a2029; cursor: pointer;
+  }
+  #who {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .22em;
+    color: #ffcf7a; margin-bottom: 5px; min-height: 16px;
+  }
+  #line { font-size: 21px; line-height: 1.45; min-height: 30px; }
+  #choices { margin-top: 8px; display: none; flex-direction: column; gap: 6px; }
+  .choice {
+    align-self: flex-start; font-family: inherit; font-size: 17px;
+    color: #ffe9ad; background: rgba(255, 217, 130, .1);
+    border: 1px solid rgba(255, 217, 130, .5); border-radius: 8px;
+    padding: 5px 14px; cursor: pointer;
+  }
+  .choice:hover { background: rgba(255, 217, 130, .28); }
+  #hint { font-size: 12.5px; color: #8d7a5c; margin-top: 7px; }
+  #end {
+    position: absolute; inset: 0; z-index: 5; display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; text-align: center;
+    background: rgba(8, 22, 30, .55);
+  }
+  #end h1 {
+    margin: 0; font-size: 54px; font-weight: normal; color: #ffe9ad;
+    text-shadow: 0 2px 22px rgba(255, 190, 80, .65); letter-spacing: .03em;
+  }
+  #end p { margin: 0; font-size: 20px; max-width: 560px; line-height: 1.5; }
+  #again {
+    font-family: inherit; font-size: 18px; margin-top: 8px;
+    padding: 9px 26px; border-radius: 999px; cursor: pointer;
+    color: #23180a; background: linear-gradient(#ffd982, #f2ae4e);
+    border: 1px solid #ffe9ad;
+  }
+</style>
+</head>
+<body>
+  <div id="frame">
+    <div id="stage">
+      <canvas id="view" width="1280" height="800"></canvas>
+      <div id="tip"></div>
+      <div id="end">
+        <h1>The Light Is Lit</h1>
+        <p id="endtext"></p>
+        <button id="again" type="button">Play the evening again</button>
+      </div>
+    </div>
+    <div id="inv"><span class="cap">Satchel</span><span class="empty" id="invempty">Nothing yet — the shore provides.</span></div>
+    <div id="bar">
+      <div id="who"></div>
+      <div id="line"></div>
+      <div id="choices"></div>
+      <div id="hint">Click to continue</div>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

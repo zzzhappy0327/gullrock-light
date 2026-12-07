@@ -557,11 +557,11 @@ function drawOilCanIcon(ctx) {
   // The spout, drawn first so the body covers its root: a
   // broad wedge rising diagonally out of the shoulder, far
   // longer than anything on the body, ending in a dark cap.
-  path(ctx, [[4, -6], [20, -21], [23, -17], [11, 0]], '#2c4a54');
+  path(ctx, [[4, -6], [20, -21], [23, -17], [11, 0]], '#c9dee6');
   ellipse(ctx, 22, -19, 4.6, 3.4, '#101d22');
   // The handle: a chunky loop standing proud of the left
   // side, with daylight showing through its middle.
-  ctx.strokeStyle = '#2c4a54';
+  ctx.strokeStyle = '#c9dee6';
   ctx.lineWidth = 5;
   ctx.beginPath();
   ctx.ellipse(-15, 2, 8, 12, 0, Math.PI * 0.5, Math.PI * 1.5);

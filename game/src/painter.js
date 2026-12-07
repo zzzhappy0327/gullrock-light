@@ -248,6 +248,7 @@ function drawShore(ctx, state, time) {
   ellipse(ctx, 375, 668, 122, 29, 'rgba(201,160,106,.32)');
   ellipse(ctx, 375, 668, 95, 22, '#c9a06a');
   ellipse(ctx, 352, 662, 40, 10, 'rgba(226,192,138,.5)');
+  drawSandDriftTexture(ctx);
   drawShoreDetail(ctx);
   // The jetty, reaching into the sea on the left.
   ctx.save();
@@ -341,6 +342,43 @@ function drawShoreDetail(ctx) {
     ellipse(ctx, fx + side, fy, 4.4, 7.4, 'rgba(43,30,20,.45)');
     ellipse(ctx, fx + side + 1.5, fy + 8, 3.4, 3, 'rgba(43,30,20,.4)');
   }
+  ctx.restore();
+}
+
+// Texture for the pale sand drift, clipped to the drift's
+// own ellipse so nothing spills onto the darker ground: wavy
+// ripple marks running across it the way wind and a falling
+// tide leave them, dense grain speckles in lighter and darker
+// sand tones, and a shaded lower rim so the drift sits in the
+// ground instead of floating on it as a flat shape.
+function drawSandDriftTexture(ctx) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(375, 668, 95, 22, 0, 0, Math.PI * 2);
+  ctx.clip();
+  // Ripple marks: a row of shallow wavy bands across the
+  // drift, alternating light crests and darker troughs.
+  for (let i = 0; i < 6; i++) {
+    const ry = 654 + i * 5.5;
+    const off = (i % 2) * 14;
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(120,90,52,.45)' : 'rgba(238,210,152,.55)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let x = 282; x <= 468; x += 12) {
+      const yy = ry + Math.sin((x + off) / 22) * 2.2;
+      if (x === 282) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+  // Grain: plenty of it, in both directions of tone, so the
+  // surface reads as sand at a glance.
+  speckle(ctx, 282, 648, 186, 40, 150, '#8a6a3e', 0.4, 2);
+  speckle(ctx, 282, 648, 186, 40, 110, '#eed49a', 0.45, 2);
+  speckle(ctx, 282, 648, 186, 40, 40, '#5d4a3a', 0.35, 2);
+  // Shading: a darker crescent along the lower edge and a
+  // softer one tucked under the top edge.
+  ellipse(ctx, 375, 686, 88, 12, 'rgba(110,82,46,.35)');
+  ellipse(ctx, 368, 650, 70, 8, 'rgba(110,82,46,.18)');
   ctx.restore();
 }
 
@@ -504,6 +542,41 @@ function drawOilCanAt(ctx, x, y, s) {
   ctx.fillStyle = '#2c4a54';
   ctx.fillRect(-9, -23, 20, 5);
   ctx.fillRect(-16, 16, 32, 4);
+  ctx.restore();
+}
+
+// The oil can at inventory-icon scale. The scene drawing is
+// too fine to survive being shrunk into a 48-pixel slot — its
+// spout and handle vanish — so the icon gets its own bolder
+// rendering: a squat body, a long tapered spout climbing well
+// clear of the body on the right with a blunt dark tip, and a
+// thick handle loop bulging out on the left. The silhouette
+// alone should say "oil can" before the label is read.
+function drawOilCanIcon(ctx) {
+  ctx.save();
+  // The spout, drawn first so the body covers its root: a
+  // broad wedge rising diagonally out of the shoulder, far
+  // longer than anything on the body, ending in a dark cap.
+  path(ctx, [[4, -6], [20, -21], [23, -17], [11, 0]], '#2c4a54');
+  ellipse(ctx, 22, -19, 4.6, 3.4, '#101d22');
+  // The handle: a chunky loop standing proud of the left
+  // side, with daylight showing through its middle.
+  ctx.strokeStyle = '#2c4a54';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.ellipse(-15, 2, 8, 12, 0, Math.PI * 0.5, Math.PI * 1.5);
+  ctx.stroke();
+  // The body: wide, flat-bottomed, with shoulders that step
+  // in sharply to a short neck under the spout's root.
+  path(ctx, [[-11, 20], [-11, -4], [-6, -11], [7, -11], [11, -4], [11, 20]], '#5d8a99');
+  path(ctx, [[-11, 20], [-11, -4], [-6, -11], [-2, -11], [-2, 20]], '#42697a');
+  // A bold highlight down the right flank and a heavy base
+  // rim, both thick enough to survive the small size.
+  ctx.fillStyle = 'rgba(255,255,255,.3)';
+  ctx.fillRect(5, -7, 4, 24);
+  ctx.fillStyle = '#2c4a54';
+  ctx.fillRect(-6, -15, 13, 5);
+  ctx.fillRect(-11, 16, 22, 4);
   ctx.restore();
 }
 
@@ -822,7 +895,7 @@ export function drawIcon(canvas, item) {
   ctx.translate(24, 24);
   if (item === 'feather') drawFeatherAt(ctx, 0, 0, 0.85);
   else if (item === 'key') drawKeyAt(ctx, 0, 0, 0.9);
-  else if (item === 'oilcan') drawOilCanAt(ctx, -4, 3, 0.72);
+  else if (item === 'oilcan') drawOilCanIcon(ctx);
   else if (item === 'fish') {
     path(ctx, [[-20, 0], [-4, -10], [14, -6], [20, 0], [14, 6], [-4, 10]], '#b9d6de');
     path(ctx, [[14, 0], [24, -9], [24, 9]], '#8fb2bd');
